@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Yet Another Audio Mixer App</string>
+    <string name="setup_reason">Android media volume affects every app. This experiment uses Shizuku to identify and adjust individual media and game players. No audio is recorded.</string>
+</resources>

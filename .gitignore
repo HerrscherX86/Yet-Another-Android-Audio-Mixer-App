@@ -1,0 +1,37 @@
+# Android Studio and local SDK configuration
+*.iml
+/.idea/
+local.properties
+/captures/
+.DS_Store
+
+# Gradle, Kotlin and native build outputs in any module
+.gradle/
+.kotlin/
+build/
+.externalNativeBuild/
+.cxx/
+
+# Android packages and local diagnostics
+*.apk
+*.aab
+*.apks
+*.idsig
+*.hprof
+*.log
+
+# Local signing, credentials and ADB keys
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pk8
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
+.env
+.env.*
+!.env.example
+adbkey
+adbkey.pub
