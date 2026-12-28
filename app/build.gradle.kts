@@ -34,10 +34,15 @@ android {
     }
     buildFeatures {
         compose = true
+        aidl = true
     }
 }
 
 dependencies {
+    implementation(libs.libadb)
+    implementation(libs.conscrypt)
+    implementation(libs.androidx.datastore)
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.shizuku.api)
     implementation(libs.hidden.api)
     implementation(libs.shizuku.provider)

@@ -10,9 +10,15 @@ kotlin = "2.2.10"
 coroutines = "1.9.0"
 shizuku = "13.1.5"
 hiddenApi = "6.2"
+datastore = "1.2.1"
+navigation = "2.9.6"
 composeBom = "2026.02.01"
 
 [libraries]
+libadb = { module = "com.github.MuntashirAkon:libadb-android", version = "3.1.1" }
+conscrypt = { module = "org.conscrypt:conscrypt-android", version = "2.5.3" }
+androidx-datastore = { module = "androidx.datastore:datastore-core", version.ref = "datastore" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 hidden-api = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenApi" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }

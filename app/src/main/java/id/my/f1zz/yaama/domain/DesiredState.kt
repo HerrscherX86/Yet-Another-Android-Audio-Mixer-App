@@ -34,3 +34,32 @@ data class AppVolumePreference(
 
     val effectiveGain: Gain get() = if (muted) Gain(0) else target
 }
+
+enum class Theme { SYSTEM, LIGHT, DARK }
+
+data class MixerSettings(
+    val theme: Theme = Theme.SYSTEM,
+    val dynamicColor: Boolean = true,
+    val enabled: Boolean = false,
+    val preferences: Map<AppKey, AppVolumePreference> = emptyMap(),
+    val backend: id.my.f1zz.yaama.engine.api.Backend = id.my.f1zz.yaama.engine.api.Backend.SHIZUKU,
+) {
+    fun edit(key: AppKey, edit: VolumeEdit, now: Long): MixerSettings {
+        val old = preferences[key] ?: AppVolumePreference(key)
+        val next = when (edit) {
+            is VolumeEdit.Set -> AppVolumePreference(
+                key, edit.gain, lastNonzero = if (edit.gain.percent == 0) old.lastNonzero else edit.gain
+            )
+            VolumeEdit.ToggleMute -> if (old.muted) AppVolumePreference(key, old.lastNonzero)
+                else old.copy(muted = true)
+            VolumeEdit.Reset -> AppVolumePreference(key)
+        }
+        return copy(preferences = preferences + (key to next.copy(modifiedAtEpochMillis = now)))
+    }
+}
+
+sealed interface VolumeEdit {
+    data class Set(val gain: Gain) : VolumeEdit
+    data object ToggleMute : VolumeEdit
+    data object Reset : VolumeEdit
+}

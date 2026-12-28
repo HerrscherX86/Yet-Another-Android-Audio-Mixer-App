@@ -67,6 +67,7 @@ interface AudioEngine {
     val state: StateFlow<EngineState>
     val playbackChanges: Flow<Long>
 
+    fun cancelWait() {}
     suspend fun connect(generation: Long): EngineState
     suspend fun queryCapabilities(): Set<Capability>
     suspend fun snapshot(): PlaybackSnapshot

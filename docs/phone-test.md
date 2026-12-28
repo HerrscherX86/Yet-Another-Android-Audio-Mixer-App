@@ -2,16 +2,18 @@
 
 Keep this guide open on the computer while the phone is unplugged. The three apps are already installed on the Infinix. You can use wired earphones or the phone speaker. No computer commands are needed during the test.
 
+For Phase 3, use the [standalone ADB setup](phase-3.md) in place of steps 1–3 below. Keep the authorized transport connected. If you need the USB port for earphones, choose a wireless transport. Record the selected backend in your results.
+
 ## 1. Check the connection
 
 1. Check that Shizuku says it is running. Unplug the computer cable, connect your wired earphones and confirm the phone has selected them. Avoid rebooting.
 2. Check Shizuku again. If it stopped, use Shizuku's **Start via Wireless debugging** instructions on Wi-Fi, or reconnect USB to restart it and test on the speaker. Do not continue until YAAMA connects.
-3. Open **Yet Another Audio Mixer App**, tap **Connect Shizuku** and check for **CONNECTED** and **shell UID 2000**. An empty list is normal before playback.
+3. Open **Yet Another Audio Mixer App**, tap **Connect** and check for **Connected**. Open **Diagnostics** to confirm shell UID 2000. An empty list is normal before playback.
 4. Pause other audio. Check the media volume for this output. The speaker was at zero in the earlier test, and wired volume may be different. Start low with earphones out of your ears. Use **Home** or **Recents** to switch apps. Back can close a player.
 
 ## 2. Listen for independent control
 
-1. Open **YAAMA • 440 Hz** and tap **Audible • one tone**. This is the lower note, labeled `id.my.f1zz.tones.media` in the mixer.
+1. Open **YAAMA • 440 Hz** and tap **Audible • one tone**. This is the lower note, identified as `id.my.f1zz.tones.media` in Diagnostics.
 2. Switch to **YAAMA • 880 Hz** and tap **Audible • one tone**. This adds a higher note, labeled `id.my.f1zz.tones.game`.
 3. Return to the mixer. Confirm there are two sliders. Set both to 100%. Adjust Android media volume only enough to hear both comfortably. Note its position and leave it fixed for this table. If anything is uncomfortable, stop immediately.
 

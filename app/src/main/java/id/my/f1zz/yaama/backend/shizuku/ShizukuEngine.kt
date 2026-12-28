@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Process
 import id.my.f1zz.yaama.domain.Gain
-import id.my.f1zz.yaama.engine.android.PlaybackReader
+import id.my.f1zz.yaama.engine.android.*
 import id.my.f1zz.yaama.engine.api.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -19,8 +19,7 @@ class ShizukuEngine(private val context: Context) : AudioEngine {
     override val state = status.asStateFlow()
     private val changes = Channel<Long>(Channel.CONFLATED)
     override val playbackChanges = changes.receiveAsFlow()
-    private var reader: PlaybackReader? = null
-    private val controlled = mutableMapOf<Int, PlayerSession>()
+    private var reader: PlayerControls? = null
     private val death = Shizuku.OnBinderDeadListener { lost() }
 
     init {
@@ -54,14 +53,13 @@ class ShizukuEngine(private val context: Context) : AudioEngine {
             check(Shizuku.checkRemotePermission(ROUTING) == PackageManager.PERMISSION_GRANTED) {
                 "Shell lacks MODIFY_AUDIO_ROUTING."
             }
-            runCatching { reader?.stop() }
+            runCatching { reader?.close() }
             reader = null
-            controlled.clear()
             val session = PlaybackReader(context) {
                 if (state.value.generation == generation) changes.trySend(generation)
             }
             session.start()
-            reader = session
+            reader = PlayerControls(session)
             status.compareAndSet(initial, initial.copy(connection = Connection.CONNECTED))
         } catch (e: Exception) {
             status.compareAndSet(initial, initial.copy(
@@ -84,23 +82,8 @@ class ShizukuEngine(private val context: Context) : AudioEngine {
             return PlaybackSnapshot.Unavailable(id, current.lastError ?: LOST)
         }
         return try {
-            val players = session.read().map { it.info }
-            controlled.keys.retainAll(players.map { it.playerId }.toSet())
-            val redacted = players.any { it.active && (it.uid == -1 || it.pid == -1) }
-            val limited = redacted || players.any {
-                it.active && it.usage != Usage.EXCLUDED && it.support != Support.ELIGIBLE
-            }
-            val caps = buildSet {
-                add(Capability.PLAYBACK_CALLBACKS)
-                if (!redacted) add(Capability.ENUMERATION)
-                if (players.any { it.owner != null }) add(Capability.OWNERSHIP)
-                if (players.any { it.support == Support.ELIGIBLE }) add(Capability.GAIN_REQUESTS)
-            }
-            status.compareAndSet(current, current.copy(
-                connection = if (limited) Connection.LIMITED else Connection.CONNECTED,
-                capabilities = caps,
-                lastError = if (redacted) "Player identities were redacted." else null
-            ))
+            val players = session.snapshot()
+            status.compareAndSet(current, current.withPlayers(players))
             PlaybackSnapshot.Available(id, players)
         } catch (e: Exception) {
             val reason = "Discovery failed • ${failure(e)}. Check authorization and reconnect."
@@ -116,10 +99,7 @@ class ShizukuEngine(private val context: Context) : AudioEngine {
         if (state.value.connection == Connection.DISCONNECTED) return RequestResult.DISCONNECTED
         if (player.support != Support.ELIGIBLE) return RequestResult.UNSUPPORTED
         return try {
-            val live = session.read().singleOrNull { it.info == player } ?: return RequestResult.STALE
-            session.send(live, gain)
-            if (gain.percent == 100) controlled.remove(player.playerId) else controlled[player.playerId] = player
-            RequestResult.SENT
+            session.apply(player, gain)
         } catch (_: Exception) {
             if (!Shizuku.pingBinder()) {
                 lost()
@@ -129,12 +109,8 @@ class ShizukuEngine(private val context: Context) : AudioEngine {
     }
 
     override suspend fun disconnect() {
-        val reset = controlled.values.toList().map {
-            applyGain(state.value.generation, it, Gain(100))
-        }.all { it == RequestResult.SENT }
-        runCatching { reader?.stop() }
+        val reset = reader?.close() == true
         reader = null
-        controlled.clear()
         status.update { it.copy(connection = Connection.DISCONNECTED, capabilities = emptySet(),
             lastError = if (reset) "Disconnected. Unity requested for controlled players." else LOST) }
     }
